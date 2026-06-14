@@ -39,10 +39,6 @@ const MOD_FAILURE_PATTERN =
 const MEMORY_PRESSURE_PATTERN =
   /(?:Running low on memory|Memory\s+(?:has|is)\s+exceeded|OutOfMemoryError|Failed\s+to\s+allocate|Can't allocate|memory\s+warning|GC\s+overhead|direct buffer memory)/im;
 
-/** Matches TPS (ticks per second) degradation */
-const TPS_DEGRADATION_PATTERN =
-  /(?:Can't keep up!|Running\s+\d+\s*ticks\s+behind|TPS\s*(?:is|at|below|=\s*)\s*(\d+(?:\.\d+)?))/im;
-
 /** Matches specific TPS value extraction */
 const TPS_VALUE_PATTERN = /TPS\s*(?:is|at|below|=\s*)\s*(\d+(?:\.\d+)?)/im;
 
@@ -158,12 +154,13 @@ function detectMemoryPressure(logContent: string): boolean {
 
 /** Detect TPS (ticks per second) degradation */
 function detectTpsDegradation(logContent: string): boolean {
-  // Check for "Can't keep up!" messages
-  if (TPS_DEGRADATION_PATTERN.test(logContent)) {
+  // Check for "Can't keep up!" or "Running N ticks behind" messages
+  const cantKeepUp = /Can't keep up!|Running\s+\d+\s*ticks\s+behind/im;
+  if (cantKeepUp.test(logContent)) {
     return true;
   }
 
-  // Check for explicit low TPS values
+  // Check for explicit low TPS values (below threshold)
   const tpsMatch = TPS_VALUE_PATTERN.exec(logContent);
   if (tpsMatch && tpsMatch[1]) {
     const tps = parseFloat(tpsMatch[1]);

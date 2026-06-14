@@ -17,15 +17,8 @@ export function checkPermissionGate(
     return { allowed: true };
   }
 
-  // Gated tools require confirm: true
-  if (params.confirm !== true) {
-    return {
-      allowed: false,
-      reason: `Tool "${toolName}" requires explicit confirmation. Pass confirm: true to proceed.`,
-    };
-  }
-
   // Special double-confirm for backup restore with truncate
+  // When truncate is requested, BOTH confirm AND confirm_truncate must be true
   if (
     toolName === 'restore_backup' &&
     params.confirm_truncate === true &&
@@ -35,6 +28,14 @@ export function checkPermissionGate(
       allowed: false,
       reason:
         'Restoring a backup with truncate requires both confirm: true AND confirm_truncate: true',
+    };
+  }
+
+  // Gated tools require confirm: true
+  if (params.confirm !== true) {
+    return {
+      allowed: false,
+      reason: `Tool "${toolName}" requires explicit confirmation. Pass confirm: true to proceed.`,
     };
   }
 
