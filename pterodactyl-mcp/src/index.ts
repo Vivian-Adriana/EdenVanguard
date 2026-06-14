@@ -12,6 +12,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { credentialLoader } from './auth/credentialLoader.js';
+import { registerAllTools } from './tools/registry.js';
 
 const SERVER_NAME = 'pterodactyl-mcp';
 const SERVER_VERSION = '0.1.0';
@@ -28,7 +29,8 @@ async function main(): Promise<void> {
     version: SERVER_VERSION,
   });
 
-  // TODO: Register tools (Phase 2)
+  // Register all MCP tools (Phase 2)
+  registerAllTools(server);
 
   const transport = new StdioServerTransport();
   await server.connect(transport);
