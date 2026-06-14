@@ -1,0 +1,38 @@
+/**
+ * @edenvanguard/pterodactyl-mcp — Pterodactyl MCP Server Entry Point
+ *
+ * This is the main entry point for the Pterodactyl MCP server.
+ * It initializes the MCP server, loads credentials, registers tools,
+ * and starts the stdio transport for JSON-RPC 2.0 communication.
+ *
+ * Architecture: Aegis invokes Pterodactyl operations exclusively through
+ * this MCP server. Aegis NEVER calls Pterodactyl REST endpoints directly.
+ */
+
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+
+const SERVER_NAME = 'pterodactyl-mcp';
+const SERVER_VERSION = '0.1.0';
+
+async function main(): Promise<void> {
+  const server = new McpServer({
+    name: SERVER_NAME,
+    version: SERVER_VERSION,
+  });
+
+  // TODO: Initialize credential loader (Phase 1)
+  // TODO: Register tools (Phase 2)
+  // TODO: Set up rate limiter (Phase 1)
+  // TODO: Set up WebSocket manager (Phase 1)
+
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
+
+  console.error(`${SERVER_NAME} v${SERVER_VERSION} started on stdio transport`);
+}
+
+main().catch((error: unknown) => {
+  console.error('Fatal error starting Pterodactyl MCP server:', error);
+  process.exit(1);
+});
