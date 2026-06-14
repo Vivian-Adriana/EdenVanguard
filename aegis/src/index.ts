@@ -11,13 +11,24 @@
  *   Aegis.mcp.invoke("tool_name", { params })
  */
 
-async function main(): Promise<void> {
-  // TODO: Initialize NATS subscriber (Phase 4)
-  // TODO: Initialize MCP client manager (Phase 4)
-  // TODO: Initialize inference client (Phase 4)
-  // TODO: Initialize orchestrator (Phase 4)
+import { start } from './core/orchestrator.js';
+import { mcpClient } from './mcp/clientManager.js';
+import { disconnectNats } from './ipc/nats.js';
 
-  console.error('Aegis: initialization placeholder');
+async function main(): Promise<void> {
+  console.error('Starting Aegis orchestrator...');
+  await start();
+
+  // Graceful shutdown
+  const shutdown = async (): Promise<void> => {
+    console.error('Shutting down Aegis...');
+    await mcpClient.shutdown();
+    await disconnectNats();
+    process.exit(0);
+  };
+
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
 }
 
 main().catch((error: unknown) => {
